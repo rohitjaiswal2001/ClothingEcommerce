@@ -1,0 +1,17 @@
+# Keep the Docker build context small — only what `flutter build web` needs.
+.dart_tool/
+build/
+.idea/
+.git/
+*.iml
+
+# Platform folders not used by the web build.
+android/
+ios/
+
+# Tests run in CI, not in the image build.
+test/
+
+Dockerfile
+.dockerignore
+README.md

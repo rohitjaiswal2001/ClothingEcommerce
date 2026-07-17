@@ -1,0 +1,225 @@
+# La Fetch — Flutter E-Commerce App
+
+**La Fetch** is a responsive, feature-rich e-commerce application built with Flutter and powered by the [Fake Store API](https://fakestoreapi.com). It showcases premium UI/UX patterns — shimmer loading, infinite scroll, hero image transitions, category filtering, cart management, and a complete checkout flow — across mobile and web viewports.
+
+---
+
+## 🎬 Demo Video
+
+> Full walkthrough: splash screen → product catalogue → product details → image viewer → size warning → add to cart → checkout flow → category filtering
+
+https://github.com/user-attachments/assets/screenshots/demo_compressed.mp4
+
+<!-- If the above doesn't render, the video file is located at: assets/screenshots/demo_compressed.mp4 -->
+
+---
+
+## 📸 Screenshots (Pixel 9 Emulator)
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="assets/screenshots/01_splash.png" width="200" alt="Splash Screen"/>
+      <br/><b>Splash Screen</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/02_home.png" width="200" alt="Home / Product Listing"/>
+      <br/><b>Product Catalogue</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/08_category_filter.png" width="200" alt="Category Filtering"/>
+      <br/><b>Category Filtering</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="assets/screenshots/03_product_details.png" width="200" alt="Product Details"/>
+      <br/><b>Product Details</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/04_image_viewer.png" width="200" alt="Image Viewer"/>
+      <br/><b>Full-Screen Image Viewer</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/05_size_warning.png" width="200" alt="Size Warning"/>
+      <br/><b>Top Warning SnackBar</b>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="assets/screenshots/06_cart_tmp.png" width="200" alt="Cart"/>
+      <br/><b>Cart</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/07_checkout.png" width="200" alt="Checkout"/>
+      <br/><b>Checkout</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/mobile_success.png" width="200" alt="Order Confirmation"/>
+      <br/><b>Order Confirmed</b>
+    </td>
+  </tr>
+</table>
+
+---
+
+## ✨ Features
+
+- **Splash Screen** — Full-screen lightning sale graphic with logo shimmer (mobile only; web skips directly to catalogue)
+- **Product Catalogue** — 2-column responsive grid with staggered entry animations
+- **Category Filtering** — Pinned sticky chip rail with on-demand network fetching and local cache
+- **Infinite Scroll** — Lazy pagination (6 items per batch) triggered by scroll notifications
+- **Shimmer Loading** — Border-radius-matched skeleton placeholders on every image
+- **Product Details** — Hero-animated images, gallery thumbnail strip, size selector, rating, description
+- **Full-Screen Image Viewer** — Swipeable zoomable viewer with white background and translucent overlay controls
+- **Top Warning SnackBar** — `OverlayEntry`-based charcoal/crimson card that slides in from the top (no Scaffold constraints)
+- **Shopping Cart** — Per-size line items, quantity stepper, subtotal, proceeds to checkout
+- **Checkout Flow** — Address + payment form with inline `autovalidateMode: onUserInteraction` validation
+- **Order Confirmation** — Scale-in success animation, order ID, delivery estimate, address summary
+- **Web Hover Effects** — Click-cursor pointer + subtle 1.025 scale on all `Pressable` interactive items
+- **Responsive Layouts** — Two-column desktop split panels (>800px) for Details, Cart, and Checkout
+
+---
+
+## 🛠️ How to Run
+
+### Prerequisites
+```bash
+flutter doctor      # Verify environment
+flutter pub get     # Fetch dependencies
+```
+
+### Android (Emulator or Device)
+```bash
+flutter devices                      # List connected devices
+flutter run -d <android-device-id>   # Run on Android
+```
+
+### iOS (Simulator — macOS + Xcode required)
+```bash
+flutter devices                      # List simulators
+flutter run -d <ios-device-id>       # Run on iOS
+```
+
+### Web (Chrome)
+```bash
+flutter run -d chrome --web-port=8080
+# Opens at http://localhost:8080
+# Splash screen is skipped (kIsWeb); lands directly on catalogue
+```
+
+### Automated Tests
+```bash
+flutter test
+flutter analyze
+```
+
+---
+
+## 📦 Packages
+
+| Package | Version | Purpose |
+|---|---|---|
+| `provider` | `^6.1.2` | State management & dependency injection |
+| `http` | `^1.2.2` | HTTP network requests |
+| `google_fonts` | `^6.2.1` | Space Grotesk & Playfair Display typography |
+| `shimmer` | `^3.0.0` | Skeleton loading shimmer animations |
+| `flutter_staggered_animations` | `^1.1.1` | Staggered grid entry animations |
+| `cupertino_icons` | `^1.0.8` | Cupertino icon set |
+| `flutter_launcher_icons` | `^0.14.3` | Launcher icon generation (Android, iOS, web) |
+
+---
+
+## 📡 API
+
+Powered by the public **[Fake Store API](https://fakestoreapi.com)** (no auth required).
+
+| Endpoint | Method | Used For |
+|---|---|---|
+| `/products` | GET | Initial catalogue load & total count |
+| `/products/categories` | GET | Category chip list |
+| `/products/category/{name}` | GET | On-demand category filtering |
+| `/products/{id}` | GET | Product details page |
+
+**Caching**: Category results are cached in-memory on first fetch. Switching chips reuses the cache without any new network call.
+
+---
+
+## 🏗️ Architecture
+
+Feature-first modular structure with layered data flow:
+
+```
+UI (Screen) → Provider (State) → Repository (Mapping) → ApiClient (Network)
+```
+
+```
+lib/
+├── main.dart                        # Entry point; kIsWeb routing
+├── core/
+│   ├── constants/api_constants.dart # Base URL & endpoints
+│   ├── network/api_client.dart      # HTTP wrapper + error handling
+│   ├── navigation/                  # FadeSlideRoute transitions
+│   ├── state/load_status.dart       # LoadStatus sealed enum
+│   └── theme/                       # AppColors + AppTheme
+│
+├── features/
+│   ├── splash/                      # Full-screen lightning splash (mobile)
+│   ├── products/
+│   │   ├── models/product.dart
+│   │   ├── providers/product_provider.dart      # Catalogue + category + pagination
+│   │   ├── providers/product_details_provider.dart  # PDP scoped state
+│   │   ├── repositories/product_repository.dart
+│   │   ├── screens/                 # PLP, PDP, ImageViewer
+│   │   └── widgets/                 # ProductCard, Gallery, Shimmer, etc.
+│   ├── cart/
+│   │   ├── models/cart_item.dart
+│   │   ├── providers/cart_provider.dart         # In-memory bag state
+│   │   ├── screens/cart_screen.dart
+│   │   └── widgets/
+│   └── checkout/
+│       ├── models/                  # ShippingAddress, PaymentMethod
+│       ├── screens/                 # CheckoutScreen, OrderConfirmationScreen
+│       └── widgets/PaymentMethodTile
+│
+└── shared/widgets/
+    ├── shimmer_image.dart           # Network image with shimmer placeholder
+    ├── warning_snackbar.dart        # OverlayEntry top warning banner
+    ├── pressable.dart               # Tap + hover scale wrapper
+    ├── cart_icon_button.dart        # Badged cart icon
+    ├── lafetch_wordmark.dart        # Brand wordmark
+    └── empty_state.dart             # Reusable empty/error state
+```
+
+---
+
+## ⚡ State Management
+
+Using `provider` with `ChangeNotifier`. All providers are declared in `main.dart` `MultiProvider`.
+
+### `ProductProvider` *(global)*
+- Loads full catalogue on app start
+- Fetches & caches categories on-demand via `/products/category/{name}`
+- Manages `selectedCategory`, `displayedProducts`, pagination cursor (`_page`)
+- Exposes `loadMore()` — called by scroll listener — which increments visible count by 6 with a 500ms shimmer delay
+
+### `CartProvider` *(global)*
+- Keyed by `productId + size` for separate line items per size
+- Methods: `add()`, `increment()`, `decrement()` (auto-removes at 0), `remove()`, `clear()`
+- Computes `subtotal` and `totalQuantity` reactively
+
+### `ProductDetailsProvider` *(screen-scoped)*
+- Instantiated per-PDP push, disposed on pop
+- Fetches single product by ID from `/products/{id}`
+
+### Usage Pattern
+```dart
+// Read-only in build (rebuilds on change)
+final cart = context.watch<CartProvider>();
+
+// One-shot mutations (no rebuild)
+context.read<CartProvider>().add(product, size: 'M');
+```
+
+### Form Validation
+Checkout uses `autovalidateMode: AutovalidateMode.onUserInteraction` so errors clear as soon as the user corrects the field — no stale error messages.
