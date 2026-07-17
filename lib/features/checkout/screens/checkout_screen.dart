@@ -23,6 +23,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  bool _submitted = false;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -31,6 +32,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _stateController = TextEditingController();
   final TextEditingController _pincodeController = TextEditingController();
+
+  final TextEditingController _cardNumberController = TextEditingController();
+  final TextEditingController _cardExpiryController = TextEditingController();
+  final TextEditingController _cardCvvController = TextEditingController();
+  final TextEditingController _upiIdController = TextEditingController();
 
   PaymentMethod? _selectedPaymentMethod;
 
@@ -43,10 +49,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     _cityController.dispose();
     _stateController.dispose();
     _pincodeController.dispose();
+    _cardNumberController.dispose();
+    _cardExpiryController.dispose();
+    _cardCvvController.dispose();
+    _upiIdController.dispose();
     super.dispose();
   }
 
   void _placeOrder(CartProvider cart) {
+    setState(() {
+      _submitted = true;
+    });
     final bool formValid = _formKey.currentState?.validate() ?? false;
     if (!formValid) return;
 
@@ -90,7 +103,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       appBar: AppBar(title: const Text('CHECKOUT')),
       body: Form(
         key: _formKey,
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+        autovalidateMode: _submitted
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
@@ -113,15 +128,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               TextFormField(
                                 controller: _nameController,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(labelText: 'Full name'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Full name',
+                                ),
                                 validator: (String? v) =>
-                                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
                               ),
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _phoneController,
                                 keyboardType: TextInputType.phone,
-                                decoration: const InputDecoration(labelText: 'Phone number'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Phone number',
+                                ),
                                 validator: (String? v) {
                                   final String digits = (v ?? '').trim();
                                   if (digits.isEmpty) return 'Required';
@@ -134,9 +155,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _addressLine1Controller,
-                                decoration: const InputDecoration(labelText: 'Address line 1'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Address line 1',
+                                ),
                                 validator: (String? v) =>
-                                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
                               ),
                               const SizedBox(height: 12),
                               TextFormField(
@@ -151,18 +176,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: _cityController,
-                                      decoration: const InputDecoration(labelText: 'City'),
+                                      decoration: const InputDecoration(
+                                        labelText: 'City',
+                                      ),
                                       validator: (String? v) =>
-                                          (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                          (v == null || v.trim().isEmpty)
+                                          ? 'Required'
+                                          : null,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: TextFormField(
                                       controller: _stateController,
-                                      decoration: const InputDecoration(labelText: 'State'),
+                                      decoration: const InputDecoration(
+                                        labelText: 'State',
+                                      ),
                                       validator: (String? v) =>
-                                          (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                          (v == null || v.trim().isEmpty)
+                                          ? 'Required'
+                                          : null,
                                     ),
                                   ),
                                 ],
@@ -171,7 +204,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               TextFormField(
                                 controller: _pincodeController,
                                 keyboardType: TextInputType.number,
-                                decoration: const InputDecoration(labelText: 'Pincode'),
+                                decoration: const InputDecoration(
+                                  labelText: 'Pincode',
+                                ),
                                 validator: (String? v) {
                                   final String digits = (v ?? '').trim();
                                   if (digits.isEmpty) return 'Required';
@@ -187,10 +222,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ...PaymentMethod.values.map(
                                 (PaymentMethod method) => Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
-                                  child: PaymentMethodTile(
-                                    method: method,
-                                    isSelected: _selectedPaymentMethod == method,
-                                    onTap: () => setState(() => _selectedPaymentMethod = method),
+                                  child: Column(
+                                    children: <Widget>[
+                                      PaymentMethodTile(
+                                        method: method,
+                                        isSelected:
+                                            _selectedPaymentMethod == method,
+                                        onTap: () => setState(
+                                          () => _selectedPaymentMethod = method,
+                                        ),
+                                      ),
+                                      if (_selectedPaymentMethod == method &&
+                                          method == PaymentMethod.card)
+                                        _buildCardDetails(),
+                                      if (_selectedPaymentMethod == method &&
+                                          method == PaymentMethod.upi)
+                                        _buildUpiDetails(),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -228,9 +276,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       formatPrice(cart.subtotal),
                                     ),
                                     const SizedBox(height: 8),
-                                    _summaryRow('Shipping', 'FREE', valueColor: AppColors.accentSoft),
+                                    _summaryRow(
+                                      'Shipping',
+                                      'FREE',
+                                      valueColor: AppColors.accentSoft,
+                                    ),
                                     const Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 12),
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 12,
+                                      ),
                                       child: Divider(height: 1),
                                     ),
                                     _summaryRow(
@@ -246,7 +300,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 width: double.infinity,
                                 child: ElevatedButton(
                                   onPressed: () => _placeOrder(cart),
-                                  child: Text('PLACE ORDER — ${formatPrice(cart.subtotal)}'),
+                                  child: Text(
+                                    'PLACE ORDER — ${formatPrice(cart.subtotal)}',
+                                  ),
                                 ),
                               ),
                             ],
@@ -266,15 +322,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         TextFormField(
                           controller: _nameController,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(labelText: 'Full name'),
+                          decoration: const InputDecoration(
+                            labelText: 'Full name',
+                          ),
                           validator: (String? v) =>
-                              (v == null || v.trim().isEmpty) ? 'Required' : null,
+                              (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(labelText: 'Phone number'),
+                          decoration: const InputDecoration(
+                            labelText: 'Phone number',
+                          ),
                           validator: (String? v) {
                             final String digits = (v ?? '').trim();
                             if (digits.isEmpty) return 'Required';
@@ -287,9 +349,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _addressLine1Controller,
-                          decoration: const InputDecoration(labelText: 'Address line 1'),
+                          decoration: const InputDecoration(
+                            labelText: 'Address line 1',
+                          ),
                           validator: (String? v) =>
-                              (v == null || v.trim().isEmpty) ? 'Required' : null,
+                              (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
@@ -304,18 +370,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             Expanded(
                               child: TextFormField(
                                 controller: _cityController,
-                                decoration: const InputDecoration(labelText: 'City'),
+                                decoration: const InputDecoration(
+                                  labelText: 'City',
+                                ),
                                 validator: (String? v) =>
-                                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: TextFormField(
                                 controller: _stateController,
-                                decoration: const InputDecoration(labelText: 'State'),
+                                decoration: const InputDecoration(
+                                  labelText: 'State',
+                                ),
                                 validator: (String? v) =>
-                                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+                                    (v == null || v.trim().isEmpty)
+                                    ? 'Required'
+                                    : null,
                               ),
                             ),
                           ],
@@ -324,7 +398,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         TextFormField(
                           controller: _pincodeController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Pincode'),
+                          decoration: const InputDecoration(
+                            labelText: 'Pincode',
+                          ),
                           validator: (String? v) {
                             final String digits = (v ?? '').trim();
                             if (digits.isEmpty) return 'Required';
@@ -340,10 +416,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ...PaymentMethod.values.map(
                           (PaymentMethod method) => Padding(
                             padding: const EdgeInsets.only(bottom: 10),
-                            child: PaymentMethodTile(
-                              method: method,
-                              isSelected: _selectedPaymentMethod == method,
-                              onTap: () => setState(() => _selectedPaymentMethod = method),
+                            child: Column(
+                              children: <Widget>[
+                                PaymentMethodTile(
+                                  method: method,
+                                  isSelected: _selectedPaymentMethod == method,
+                                  onTap: () => setState(
+                                    () => _selectedPaymentMethod = method,
+                                  ),
+                                ),
+                                if (_selectedPaymentMethod == method &&
+                                    method == PaymentMethod.card)
+                                  _buildCardDetails(),
+                                if (_selectedPaymentMethod == method &&
+                                    method == PaymentMethod.upi)
+                                  _buildUpiDetails(),
+                              ],
                             ),
                           ),
                         ),
@@ -364,7 +452,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 formatPrice(cart.subtotal),
                               ),
                               const SizedBox(height: 8),
-                              _summaryRow('Shipping', 'FREE', valueColor: AppColors.accentSoft),
+                              _summaryRow(
+                                'Shipping',
+                                'FREE',
+                                valueColor: AppColors.accentSoft,
+                              ),
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 12),
                                 child: Divider(height: 1),
@@ -408,7 +500,84 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  Widget _summaryRow(String label, String value, {Color? valueColor, bool isTotal = false}) {
+  Widget _buildCardDetails() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8, left: 4, right: 4),
+      child: Column(
+        children: <Widget>[
+          TextFormField(
+            controller: _cardNumberController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Card Number'),
+            validator: (String? v) {
+              if (v == null || v.trim().isEmpty) return 'Required';
+              if (v.trim().length < 15) return 'Invalid card number';
+              return null;
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: TextFormField(
+                  controller: _cardExpiryController,
+                  keyboardType: TextInputType.datetime,
+                  decoration: const InputDecoration(
+                    labelText: 'Expiry (MM/YY)',
+                  ),
+                  validator: (String? v) {
+                    final String val = (v ?? '').trim();
+                    if (val.isEmpty) return 'Required';
+                    if (!RegExp(r'^(0[1-9]|1[0-2])\/\d{2}$').hasMatch(val)) {
+                      return 'Invalid Expiry';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextFormField(
+                  controller: _cardCvvController,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'CVV'),
+                  validator: (String? v) {
+                    final String val = (v ?? '').trim();
+                    if (val.isEmpty) return 'Required';
+                    if (!RegExp(r'^\d{3}$').hasMatch(val)) return 'Invalid CVV';
+                    return null;
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUpiDetails() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 8, left: 4, right: 4),
+      child: TextFormField(
+        controller: _upiIdController,
+        decoration: const InputDecoration(labelText: 'UPI ID (e.g. name@bank)'),
+        validator: (String? v) {
+          if (v == null || v.trim().isEmpty) return 'Required';
+          if (!v.contains('@')) return 'Invalid UPI ID';
+          return null;
+        },
+      ),
+    );
+  }
+
+  Widget _summaryRow(
+    String label,
+    String value, {
+    Color? valueColor,
+    bool isTotal = false,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
