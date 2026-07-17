@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/navigation/fade_slide_route.dart';
@@ -128,6 +129,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               TextFormField(
                                 controller: _nameController,
                                 textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'Full name',
                                 ),
@@ -140,6 +142,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               TextFormField(
                                 controller: _phoneController,
                                 keyboardType: TextInputType.phone,
+                                textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'Phone number',
                                 ),
@@ -155,6 +158,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _addressLine1Controller,
+                                textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'Address line 1',
                                 ),
@@ -166,6 +170,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               const SizedBox(height: 12),
                               TextFormField(
                                 controller: _addressLine2Controller,
+                                textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'Address line 2 (optional)',
                                 ),
@@ -176,6 +181,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: _cityController,
+                                      textInputAction: TextInputAction.next,
                                       decoration: const InputDecoration(
                                         labelText: 'City',
                                       ),
@@ -189,6 +195,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                   Expanded(
                                     child: TextFormField(
                                       controller: _stateController,
+                                      textInputAction: TextInputAction.next,
                                       decoration: const InputDecoration(
                                         labelText: 'State',
                                       ),
@@ -204,6 +211,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               TextFormField(
                                 controller: _pincodeController,
                                 keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.done,
                                 decoration: const InputDecoration(
                                   labelText: 'Pincode',
                                 ),
@@ -322,6 +330,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         TextFormField(
                           controller: _nameController,
                           textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Full name',
                           ),
@@ -334,6 +343,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         TextFormField(
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
+                          textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Phone number',
                           ),
@@ -349,6 +359,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _addressLine1Controller,
+                          textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Address line 1',
                           ),
@@ -360,6 +371,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _addressLine2Controller,
+                          textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             labelText: 'Address line 2 (optional)',
                           ),
@@ -370,6 +382,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             Expanded(
                               child: TextFormField(
                                 controller: _cityController,
+                                textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'City',
                                 ),
@@ -383,6 +396,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             Expanded(
                               child: TextFormField(
                                 controller: _stateController,
+                                textInputAction: TextInputAction.next,
                                 decoration: const InputDecoration(
                                   labelText: 'State',
                                 ),
@@ -398,6 +412,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         TextFormField(
                           controller: _pincodeController,
                           keyboardType: TextInputType.number,
+                          textInputAction: TextInputAction.done,
                           decoration: const InputDecoration(
                             labelText: 'Pincode',
                           ),
@@ -508,6 +523,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           TextFormField(
             controller: _cardNumberController,
             keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
             decoration: const InputDecoration(labelText: 'Card Number'),
             validator: (String? v) {
               if (v == null || v.trim().isEmpty) return 'Required';
@@ -522,6 +538,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 child: TextFormField(
                   controller: _cardExpiryController,
                   keyboardType: TextInputType.datetime,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [_ExpiryDateFormatter()],
                   decoration: const InputDecoration(
                     labelText: 'Expiry (MM/YY)',
                   ),
@@ -540,12 +558,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 child: TextFormField(
                   controller: _cardCvvController,
                   keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
                   obscureText: true,
                   decoration: const InputDecoration(labelText: 'CVV'),
                   validator: (String? v) {
                     final String val = (v ?? '').trim();
                     if (val.isEmpty) return 'Required';
-                    if (!RegExp(r'^\d{3}$').hasMatch(val)) return 'Invalid CVV';
+                    if (!RegExp(r'^\d{3}$').hasMatch(val))
+                      return 'Must be 3 digits';
                     return null;
                   },
                 ),
@@ -562,6 +582,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       padding: const EdgeInsets.only(top: 12, bottom: 8, left: 4, right: 4),
       child: TextFormField(
         controller: _upiIdController,
+        textInputAction: TextInputAction.done,
         decoration: const InputDecoration(labelText: 'UPI ID (e.g. name@bank)'),
         validator: (String? v) {
           if (v == null || v.trim().isEmpty) return 'Required';
@@ -618,6 +639,34 @@ class _SectionLabel extends StatelessWidget {
         fontWeight: FontWeight.w700,
         letterSpacing: 2,
       ),
+    );
+  }
+}
+
+class _ExpiryDateFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String newText = newValue.text.replaceAll('/', '');
+    if (newText.length > 4) {
+      newText = newText.substring(0, 4);
+    }
+
+    if (newText.length >= 3) {
+      newText = '${newText.substring(0, 2)}/${newText.substring(2)}';
+    } else if (newText.length == 2 && oldValue.text.length == 1) {
+      newText = '$newText/';
+    } else if (newText.length == 2 &&
+        oldValue.text.length == 3 &&
+        oldValue.text.endsWith('/')) {
+      // Allowed deleting slash
+    }
+
+    return TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: newText.length),
     );
   }
 }
