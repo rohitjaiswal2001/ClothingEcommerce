@@ -159,13 +159,8 @@ The app is deployed on **Vercel** and accessible at:
 
 **[https://web-six-kappa-o38a74u7w7.vercel.app](https://web-six-kappa-o38a74u7w7.vercel.app)**
 
-> The web version skips the splash screen (`kIsWeb` guard) and loads the product catalogue directly. Hover effects and responsive two-column layouts are active on desktop browsers.
+> The web version is optimized for desktop browsers and responsive across different screen sizes, with hover effects and a two-column layout for a better browsing experience. The application is live and deployed on **Vercel**.
 
-To redeploy after changes:
-```bash
-flutter build web --release
-cd build/web && vercel deploy --prod --yes
-```
 
 ---
 
@@ -334,3 +329,5 @@ User Interaction
 ```
 
 ---
+
+> **Note**: This app is a demonstration of adding items to a cart and placing simulated orders using the Fake Store API. It is built with the Flutter framework and uses Provider for state management.
