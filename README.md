@@ -1,6 +1,6 @@
-# La Fetch — Flutter E-Commerce App
+# Flutter E-Commerce App
 
-**La Fetch** is a responsive, feature-rich e-commerce application built with Flutter and powered by the [Fake Store API](https://fakestoreapi.com). It showcases premium UI/UX patterns — shimmer loading, infinite scroll, hero image transitions, category filtering, cart management, and a complete checkout flow — across mobile and web viewports.
+**This is** a responsive, feature-rich e-commerce application built with Flutter and powered by the [Fake Store API](https://fakestoreapi.com). It showcases premium UI/UX patterns — shimmer loading, infinite scroll, hero image transitions, category filtering, cart management, and a complete checkout flow — across mobile and web viewports.
 
 ---
 
@@ -20,7 +20,7 @@
 
 Click the thumbnail below to watch the full recording:
 
-[![La Fetch App Demo](assets/screenshots/demo_thumbnail.png)](https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4)
+[![App Demo](assets/screenshots/demo_thumbnail.png)](https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4)
 
 https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4
 
@@ -238,7 +238,7 @@ Powered by the public **[Fake Store API](https://fakestoreapi.com)** (no auth re
 
 ## ⚡ State Management — Provider
 
-La Fetch uses the **[Provider](https://pub.dev/packages/provider)** package (the officially recommended solution by the Flutter team) for all state management. Every provider extends `ChangeNotifier`, and the full provider tree is declared at app root inside a `MultiProvider` in `main.dart` so every screen and widget can access state without passing data down manually.
+Project uses the **[Provider](https://pub.dev/packages/provider)** package (the officially recommended solution by the Flutter team) for all state management. Every provider extends `ChangeNotifier`, and the full provider tree is declared at app root inside a `MultiProvider` in `main.dart` so every screen and widget can access state without passing data down manually.
 
 ---
 
