@@ -74,7 +74,7 @@ lib/
 
 ---
 
-## 📸 Screenshots (Pixel 9 Emulator)
+## 📸 Screenshots (Mobile Emulator)
 
 <table>
   <tr>
