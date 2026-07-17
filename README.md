@@ -8,7 +8,7 @@
 
 | | Link |
 |---|---|
-| 🌐 **Live Web App** | [test.com](https://test.com) |
+| 🌐 **Live Web App** | [web-six-kappa-o38a74u7w7.vercel.app](https://web-six-kappa-o38a74u7w7.vercel.app) |
 | 📱 **Download APK** | [app-release.apk](assets/screenshots/app-release.apk) |
 | 🎬 **Demo Video** | [Watch full walkthrough ▶](Lafetchapprecording.mp4) |
 
@@ -22,7 +22,55 @@ Click the thumbnail below to watch the full recording:
 
 [![La Fetch App Demo](assets/screenshots/demo_thumbnail.png)](Lafetchapprecording.mp4)
 
-> 📁 Video file: `Lafetchapprecording.mp4` (9.2 MB) — open locally with any video player or drag into your browser.
+> 📁 Video file: `Lafetchapprecording.mp4` — open locally with any video player or drag into your browser.
+
+---
+
+## 🏗️ Architecture
+
+Feature-first modular structure with layered data flow:
+
+```
+UI (Screen) → Provider (State) → Repository (Mapping) → ApiClient (Network)
+```
+
+```
+lib/
+├── main.dart                        # Entry point; kIsWeb routing
+├── core/
+│   ├── constants/api_constants.dart # Base URL & endpoints
+│   ├── network/api_client.dart      # HTTP wrapper + error handling
+│   ├── navigation/                  # FadeSlideRoute transitions
+│   ├── state/load_status.dart       # LoadStatus sealed enum
+│   └── theme/                       # AppColors + AppTheme
+│
+├── features/
+│   ├── splash/                      # Full-screen lightning splash (mobile)
+│   ├── products/
+│   │   ├── models/product.dart
+│   │   ├── providers/product_provider.dart          # Catalogue + category + pagination
+│   │   ├── providers/product_details_provider.dart  # PDP scoped state
+│   │   ├── repositories/product_repository.dart
+│   │   ├── screens/                 # PLP, PDP, ImageViewer
+│   │   └── widgets/                 # ProductCard, Gallery, Shimmer, etc.
+│   ├── cart/
+│   │   ├── models/cart_item.dart
+│   │   ├── providers/cart_provider.dart             # In-memory bag state
+│   │   ├── screens/cart_screen.dart
+│   │   └── widgets/
+│   └── checkout/
+│       ├── models/                  # ShippingAddress, PaymentMethod
+│       ├── screens/                 # CheckoutScreen, OrderConfirmationScreen
+│       └── widgets/PaymentMethodTile
+│
+└── shared/widgets/
+    ├── shimmer_image.dart           # Network image with shimmer placeholder
+    ├── warning_snackbar.dart        # OverlayEntry top warning banner
+    ├── pressable.dart               # Tap + hover scale wrapper
+    ├── cart_icon_button.dart        # Badged cart icon
+    ├── lafetch_wordmark.dart        # Brand wordmark
+    └── empty_state.dart             # Reusable empty/error state
+```
 
 ---
 
@@ -108,11 +156,17 @@ Install steps:
 
 ## 🌐 Live Web App
 
-The app is deployed and accessible at:
+The app is deployed on **Vercel** and accessible at:
 
-**[https://test.com](https://test.com)**
+**[https://web-six-kappa-o38a74u7w7.vercel.app](https://web-six-kappa-o38a74u7w7.vercel.app)**
 
 > The web version skips the splash screen (`kIsWeb` guard) and loads the product catalogue directly. Hover effects and responsive two-column layouts are active on desktop browsers.
+
+To redeploy after changes:
+```bash
+flutter build web --release
+cd build/web && vercel deploy --prod --yes
+```
 
 ---
 
@@ -183,54 +237,6 @@ Powered by the public **[Fake Store API](https://fakestoreapi.com)** (no auth re
 | `/products/{id}` | GET | Product details page |
 
 **Caching**: Category results are cached in-memory on first fetch. Switching chips reuses the cache without any new network call.
-
----
-
-## 🏗️ Architecture
-
-Feature-first modular structure with layered data flow:
-
-```
-UI (Screen) → Provider (State) → Repository (Mapping) → ApiClient (Network)
-```
-
-```
-lib/
-├── main.dart                        # Entry point; kIsWeb routing
-├── core/
-│   ├── constants/api_constants.dart # Base URL & endpoints
-│   ├── network/api_client.dart      # HTTP wrapper + error handling
-│   ├── navigation/                  # FadeSlideRoute transitions
-│   ├── state/load_status.dart       # LoadStatus sealed enum
-│   └── theme/                       # AppColors + AppTheme
-│
-├── features/
-│   ├── splash/                      # Full-screen lightning splash (mobile)
-│   ├── products/
-│   │   ├── models/product.dart
-│   │   ├── providers/product_provider.dart          # Catalogue + category + pagination
-│   │   ├── providers/product_details_provider.dart  # PDP scoped state
-│   │   ├── repositories/product_repository.dart
-│   │   ├── screens/                 # PLP, PDP, ImageViewer
-│   │   └── widgets/                 # ProductCard, Gallery, Shimmer, etc.
-│   ├── cart/
-│   │   ├── models/cart_item.dart
-│   │   ├── providers/cart_provider.dart             # In-memory bag state
-│   │   ├── screens/cart_screen.dart
-│   │   └── widgets/
-│   └── checkout/
-│       ├── models/                  # ShippingAddress, PaymentMethod
-│       ├── screens/                 # CheckoutScreen, OrderConfirmationScreen
-│       └── widgets/PaymentMethodTile
-│
-└── shared/widgets/
-    ├── shimmer_image.dart           # Network image with shimmer placeholder
-    ├── warning_snackbar.dart        # OverlayEntry top warning banner
-    ├── pressable.dart               # Tap + hover scale wrapper
-    ├── cart_icon_button.dart        # Badged cart icon
-    ├── lafetch_wordmark.dart        # Brand wordmark
-    └── empty_state.dart             # Reusable empty/error state
-```
 
 ---
 
