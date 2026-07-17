@@ -4,13 +4,25 @@
 
 ---
 
+## 🔗 Quick Links
+
+| | Link |
+|---|---|
+| 🌐 **Live Web App** | [test.com](https://test.com) |
+| 📱 **Download APK** | [app-release.apk](assets/screenshots/app-release.apk) |
+| 🎬 **Demo Video** | [Watch full walkthrough ▶](Lafetchapprecording.mp4) |
+
+---
+
 ## 🎬 Demo Video
 
-> Full walkthrough: splash screen → product catalogue → product details → image viewer → size warning → add to cart → checkout flow → category filtering
+> 1 min 49 sec walkthrough — splash screen · product catalogue · category filtering · product details · full-screen image viewer · size warning · add to cart · checkout flow · order confirmation
 
-https://github.com/user-attachments/assets/screenshots/demo_compressed.mp4
+Click the thumbnail below to watch the full recording:
 
-<!-- If the above doesn't render, the video file is located at: assets/screenshots/demo_compressed.mp4 -->
+[![La Fetch App Demo](assets/screenshots/demo_thumbnail.png)](Lafetchapprecording.mp4)
+
+> 📁 Video file: `Lafetchapprecording.mp4` (9.2 MB) — open locally with any video player or drag into your browser.
 
 ---
 
@@ -71,7 +83,7 @@ https://github.com/user-attachments/assets/screenshots/demo_compressed.mp4
 - **Infinite Scroll** — Lazy pagination (6 items per batch) triggered by scroll notifications
 - **Shimmer Loading** — Border-radius-matched skeleton placeholders on every image
 - **Product Details** — Hero-animated images, gallery thumbnail strip, size selector, rating, description
-- **Full-Screen Image Viewer** — Swipeable zoomable viewer with white background and translucent overlay controls
+- **Full-Screen Image Viewer** — Swipeable zoomable viewer with translucent overlay controls
 - **Top Warning SnackBar** — `OverlayEntry`-based charcoal/crimson card that slides in from the top (no Scaffold constraints)
 - **Shopping Cart** — Per-size line items, quantity stepper, subtotal, proceeds to checkout
 - **Checkout Flow** — Address + payment form with inline `autovalidateMode: onUserInteraction` validation
@@ -81,7 +93,30 @@ https://github.com/user-attachments/assets/screenshots/demo_compressed.mp4
 
 ---
 
-## 🛠️ How to Run
+## 📱 APK Download
+
+> Pre-built release APK for Android — no Play Store required.
+
+**[⬇ Download app-release.apk](assets/screenshots/app-release.apk)** (50 MB)
+
+Install steps:
+1. Download the APK to your Android device
+2. Enable **Settings → Install unknown apps** for your browser/Files app
+3. Tap the downloaded file to install
+
+---
+
+## 🌐 Live Web App
+
+The app is deployed and accessible at:
+
+**[https://test.com](https://test.com)**
+
+> The web version skips the splash screen (`kIsWeb` guard) and loads the product catalogue directly. Hover effects and responsive two-column layouts are active on desktop browsers.
+
+---
+
+## 🛠️ How to Run Locally
 
 ### Prerequisites
 ```bash
@@ -89,15 +124,21 @@ flutter doctor      # Verify environment
 flutter pub get     # Fetch dependencies
 ```
 
-### Android (Emulator or Device)
+### Android (Emulator or Physical Device)
 ```bash
 flutter devices                      # List connected devices
 flutter run -d <android-device-id>   # Run on Android
 ```
 
+To install the pre-built APK directly:
+```bash
+adb install app-release.apk
+```
+
 ### iOS (Simulator — macOS + Xcode required)
 ```bash
-flutter devices                      # List simulators
+open -a Simulator                    # Launch iOS Simulator
+flutter devices                      # Find simulator ID
 flutter run -d <ios-device-id>       # Run on iOS
 ```
 
@@ -108,7 +149,7 @@ flutter run -d chrome --web-port=8080
 # Splash screen is skipped (kIsWeb); lands directly on catalogue
 ```
 
-### Automated Tests
+### Run Tests & Analyse
 ```bash
 flutter test
 flutter analyze
@@ -167,14 +208,14 @@ lib/
 │   ├── splash/                      # Full-screen lightning splash (mobile)
 │   ├── products/
 │   │   ├── models/product.dart
-│   │   ├── providers/product_provider.dart      # Catalogue + category + pagination
+│   │   ├── providers/product_provider.dart          # Catalogue + category + pagination
 │   │   ├── providers/product_details_provider.dart  # PDP scoped state
 │   │   ├── repositories/product_repository.dart
 │   │   ├── screens/                 # PLP, PDP, ImageViewer
 │   │   └── widgets/                 # ProductCard, Gallery, Shimmer, etc.
 │   ├── cart/
 │   │   ├── models/cart_item.dart
-│   │   ├── providers/cart_provider.dart         # In-memory bag state
+│   │   ├── providers/cart_provider.dart             # In-memory bag state
 │   │   ├── screens/cart_screen.dart
 │   │   └── widgets/
 │   └── checkout/
@@ -214,12 +255,12 @@ Using `provider` with `ChangeNotifier`. All providers are declared in `main.dart
 
 ### Usage Pattern
 ```dart
-// Read-only in build (rebuilds on change)
+// Read-only in build — widget rebuilds on state change
 final cart = context.watch<CartProvider>();
 
-// One-shot mutations (no rebuild)
+// One-shot mutations — no unnecessary rebuild
 context.read<CartProvider>().add(product, size: 'M');
 ```
 
 ### Form Validation
-Checkout uses `autovalidateMode: AutovalidateMode.onUserInteraction` so errors clear as soon as the user corrects the field — no stale error messages.
+Checkout uses `autovalidateMode: AutovalidateMode.onUserInteraction` so validation errors clear as soon as the user corrects the field — no stale error messages.
