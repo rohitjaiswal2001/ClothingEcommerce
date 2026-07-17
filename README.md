@@ -9,7 +9,7 @@
 | | Link |
 |---|---|
 | 🌐 **Live Web App** | [web-six-kappa-o38a74u7w7.vercel.app](https://web-six-kappa-o38a74u7w7.vercel.app) |
-| 📱 **Download APK** | [app-release.apk](assets/screenshots/app-release.apk) |
+| 📱 **Download APK** | <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/rohitjaiswal2001/ClothingEcommerce/raw/refs/heads/main/assets/screenshots/app-release.apk" width="120" height="120" alt="Scan to Download APK"/> |
 | 🎬 **Demo Video** | [Watch full walkthrough ▶](https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4) |
 
 ---
