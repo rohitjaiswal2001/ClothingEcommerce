@@ -10,7 +10,7 @@
 |---|---|
 | 🌐 **Live Web App** | [web-six-kappa-o38a74u7w7.vercel.app](https://web-six-kappa-o38a74u7w7.vercel.app) |
 | 📱 **Download APK** | [app-release.apk](assets/screenshots/app-release.apk) |
-| 🎬 **Demo Video** | [Watch full walkthrough ▶](Lafetchapprecording.mp4) |
+| 🎬 **Demo Video** | [Watch full walkthrough ▶](https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4) |
 
 ---
 
@@ -20,9 +20,9 @@
 
 Click the thumbnail below to watch the full recording:
 
-[![La Fetch App Demo](assets/screenshots/demo_thumbnail.png)](Lafetchapprecording.mp4)
+[![La Fetch App Demo](assets/screenshots/demo_thumbnail.png)](https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4)
 
-> 📁 Video file: `Lafetchapprecording.mp4` — open locally with any video player or drag into your browser.
+https://github.com/rohitjaiswal2001/ClothingEcommerce/releases/download/v1.0.0/Lafetchapprecording.mp4
 
 ---
 
