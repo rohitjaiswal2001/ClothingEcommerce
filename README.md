@@ -139,22 +139,17 @@ lib/
 
 ## 📱 APK Download
 
-<table>
-  <tr>
-    <td>
-      <blockquote>Pre-built release APK for Android — no Play Store required.</blockquote>
-      <b><a href="assets/screenshots/app-release.apk">⬇ Download app-release.apk</a></b> (50 MB)<br><br>
-      Install steps:<br>
-      1. Download the APK to your Android device<br>
-      2. Enable <b>Settings → Install unknown apps</b> for your browser/Files app<br>
-      3. Tap the downloaded file to install
-    </td>
-    <td align="center">
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/rohitjaiswal2001/ClothingEcommerce/raw/refs/heads/main/assets/screenshots/app-release.apk" alt="QR Code to Download APK" width="150" height="150"/>
-      <br/><b>Scan to Download</b>
-    </td>
-  </tr>
-</table>
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://github.com/rohitjaiswal2001/ClothingEcommerce/raw/refs/heads/main/assets/screenshots/app-release.apk" alt="QR Code to Download APK" width="150" height="150" align="right"/>
+
+> Pre-built release APK for Android — no Play Store required.
+
+**[⬇ Download app-release.apk](assets/screenshots/app-release.apk)** (50 MB)
+
+Install steps:
+1. Download the APK to your Android device
+2. Enable **Settings → Install unknown apps** for your browser/Files app
+3. Tap the downloaded file to install
+<br clear="all"/>
 
 ---
 
