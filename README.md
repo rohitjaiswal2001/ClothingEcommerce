@@ -115,7 +115,7 @@ lib/
   </tr>
 </table>
 
-> 📌 *Product images and branding assets are referenced from the official [La Fetch](https://www.lafetch.com) website and are used here solely for demonstration purposes.*
+> 📌 *Product images and branding assets are referenced from the official [La Fetch](https://www.la-fetch.com/) website and are used here solely for demonstration purposes.*
 
 ---
 
