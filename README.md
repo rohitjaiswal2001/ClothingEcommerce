@@ -74,52 +74,48 @@ lib/
 
 ---
 
-## 📸 Screenshots (Mobile Emulator)
+## 📸 Screenshots (Pixel 9 Emulator)
 
 <table>
   <tr>
     <td align="center">
-      <img src="assets/screenshots/01_splash.png" width="200" alt="Splash Screen"/>
+      <img src="assets/screenshots/01_splash.png" width="190" alt="Splash Screen"/>
       <br/><b>Splash Screen</b>
     </td>
     <td align="center">
-      <img src="assets/screenshots/02_home.png" width="200" alt="Home / Product Listing"/>
+      <img src="assets/screenshots/02_home.png" width="190" alt="Product Catalogue"/>
       <br/><b>Product Catalogue</b>
     </td>
     <td align="center">
-      <img src="assets/screenshots/mobile_view.png" width="200" alt="Web View — Category Filter"/>
-      <br/><b>Web — Category Filter</b>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="assets/screenshots/03_product_details.png" width="200" alt="Product Details"/>
+      <img src="assets/screenshots/03_product_details.png" width="190" alt="Product Details"/>
       <br/><b>Product Details</b>
     </td>
     <td align="center">
-      <img src="assets/screenshots/04_image_viewer.png" width="200" alt="Image Viewer"/>
-      <br/><b>Full-Screen Image Viewer</b>
-    </td>
-    <td align="center">
-      <img src="assets/screenshots/05_size_warning.png" width="200" alt="Size Warning"/>
-      <br/><b>Top Warning SnackBar</b>
+      <img src="assets/screenshots/04_image_viewer.png" width="190" alt="Image Viewer"/>
+      <br/><b>Image Viewer</b>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <img src="assets/screenshots/06_cart.png" width="200" alt="Cart"/>
+      <img src="assets/screenshots/05_size_warning.png" width="190" alt="Size Warning"/>
+      <br/><b>Warning SnackBar</b>
+    </td>
+    <td align="center">
+      <img src="assets/screenshots/06_cart.png" width="190" alt="Cart"/>
       <br/><b>Cart</b>
     </td>
     <td align="center">
-      <img src="assets/screenshots/07_checkout.png" width="200" alt="Checkout"/>
+      <img src="assets/screenshots/07_checkout.png" width="190" alt="Checkout"/>
       <br/><b>Checkout</b>
     </td>
     <td align="center">
-      <img src="assets/screenshots/mobile_success.png" width="200" alt="Order Confirmation"/>
+      <img src="assets/screenshots/mobile_success.png" width="190" alt="Order Confirmed"/>
       <br/><b>Order Confirmed</b>
     </td>
   </tr>
 </table>
+
+> 📌 *Product images and branding assets are referenced from the official [La Fetch](https://www.lafetch.com) website and are used here solely for demonstration purposes.*
 
 ---
 
