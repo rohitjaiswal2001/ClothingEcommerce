@@ -240,33 +240,137 @@ Powered by the public **[Fake Store API](https://fakestoreapi.com)** (no auth re
 
 ---
 
-## ⚡ State Management
+## ⚡ State Management — Provider
 
-Using `provider` with `ChangeNotifier`. All providers are declared in `main.dart` `MultiProvider`.
+La Fetch uses the **[Provider](https://pub.dev/packages/provider)** package (the officially recommended solution by the Flutter team) for all state management. Every provider extends `ChangeNotifier`, and the full provider tree is declared at app root inside a `MultiProvider` in `main.dart` so every screen and widget can access state without passing data down manually.
 
-### `ProductProvider` *(global)*
-- Loads full catalogue on app start
-- Fetches & caches categories on-demand via `/products/category/{name}`
-- Manages `selectedCategory`, `displayedProducts`, pagination cursor (`_page`)
-- Exposes `loadMore()` — called by scroll listener — which increments visible count by 6 with a 500ms shimmer delay
+---
 
-### `CartProvider` *(global)*
-- Keyed by `productId + size` for separate line items per size
-- Methods: `add()`, `increment()`, `decrement()` (auto-removes at 0), `remove()`, `clear()`
-- Computes `subtotal` and `totalQuantity` reactively
+### 🤔 Why Provider?
 
-### `ProductDetailsProvider` *(screen-scoped)*
-- Instantiated per-PDP push, disposed on pop
-- Fetches single product by ID from `/products/{id}`
+| Consideration | Reason chosen |
+|---|---|
+| **Flutter-native** | Built on `InheritedWidget` — zero abstraction overhead, no extra runtime |
+| **Right-sized** | For an e-commerce catalogue + cart, Provider is perfectly sufficient — no need for BLoC/Riverpod complexity |
+| **Testable** | Each `ChangeNotifier` is a plain Dart class — unit-testable without any UI scaffolding |
+| **Scoped lifecycle** | Screen-level providers (e.g. `ProductDetailsProvider`) are created on navigation push and auto-disposed on pop via `ChangeNotifierProvider` inside the route |
+| **Granular rebuilds** | `context.watch<T>()` rebuilds only the widgets that actually depend on changed state — not the whole tree |
+| **Separation of concerns** | UI never touches the network; screens only call provider methods; providers call repositories; repositories call `ApiClient` |
 
-### Usage Pattern
-```dart
-// Read-only in build — widget rebuilds on state change
-final cart = context.watch<CartProvider>();
+---
 
-// One-shot mutations — no unnecessary rebuild
-context.read<CartProvider>().add(product, size: 'M');
+### 🗂️ Provider Breakdown
+
+#### `ProductProvider` *(app-global)*
+Owns the entire product catalogue and category state.
+
+```
+main.dart MultiProvider
+    └── ProductProvider
+            ├── _allProducts         (full list from API)
+            ├── _displayedProducts   (paginated slice shown on screen)
+            ├── _selectedCategory    (currently active chip)
+            ├── _categoryCache       (Map<String, List<Product>> — avoids re-fetching)
+            └── _page                (pagination cursor; +6 per loadMore() call)
 ```
 
-### Form Validation
-Checkout uses `autovalidateMode: AutovalidateMode.onUserInteraction` so validation errors clear as soon as the user corrects the field — no stale error messages.
+Key behaviours:
+- Fetches **all products on app start** once and stores them; subsequent category switches hit the in-memory cache
+- `loadMore()` adds 6 more items to `_displayedProducts` with a 500ms delay to let the shimmer animate
+- `selectCategory(name)` fetches from cache or network, resets pagination, and calls `notifyListeners()`
+
+#### `CartProvider` *(app-global)*
+Manages the shopping bag across every screen.
+
+```
+main.dart MultiProvider
+    └── CartProvider
+            └── _items   Map<String, CartItem>   key = "$productId-$size"
+```
+
+Key behaviours:
+- Keyed by `productId + size` — the same product in size S and size M are **separate line items**
+- `decrement()` auto-removes the line when quantity reaches 0
+- `subtotal` and `totalQuantity` are computed getters — no redundant stored state
+- `clear()` is called automatically after a successful order confirmation
+
+#### `ProductDetailsProvider` *(screen-scoped)*
+Fetches and holds a single product for the Product Detail Page.
+
+```
+Navigator.push(
+  ChangeNotifierProvider(
+    create: (_) => ProductDetailsProvider()..load(productId),
+    child: ProductDetailsScreen(),
+  )
+)
+```
+
+Key behaviours:
+- Created fresh on every PDP push and **auto-disposed** on pop — no stale data leaks
+- Exposes `LoadStatus` (`idle | loading | loaded | error`) so the UI can show shimmer, content, or retry
+
+---
+
+### 🔄 Data Flow
+
+```
+User Interaction
+      │
+      ▼
+  Screen / Widget
+  (context.read<T>().method())   ← one-shot, no rebuild
+      │
+      ▼
+  ChangeNotifier (Provider)
+  ├── calls Repository
+  │       └── calls ApiClient (http)
+  ├── updates internal state
+  └── notifyListeners()
+              │
+              ▼
+        Widgets that called
+        context.watch<T>()
+        rebuild automatically
+```
+
+---
+
+### ✅ Best Practices Applied
+
+```dart
+// ✅ context.watch — subscribe to changes, rebuilds on notifyListeners()
+final cart = context.watch<CartProvider>();
+Text('${cart.totalQuantity} items');
+
+// ✅ context.read — one-shot action, does NOT cause a rebuild
+context.read<CartProvider>().add(product, size: 'M');
+
+// ✅ context.select — subscribe to a single field, minimises rebuild scope
+final count = context.select<CartProvider, int>((c) => c.totalQuantity);
+
+// ❌ Avoided — Provider.of with listen:true inside callbacks (causes unnecessary rebuilds)
+// Provider.of<CartProvider>(context).add(product);
+```
+
+| Pattern | Usage in La Fetch |
+|---|---|
+| `context.watch<T>()` | Reading state in `build()` to render UI |
+| `context.read<T>()` | Calling methods in `onPressed`, `onTap`, scroll listeners |
+| `context.select<T, R>()` | Cart badge count in `CartIconButton` (subscribes only to `totalQuantity`) |
+| Screen-scoped `ChangeNotifierProvider` | `ProductDetailsProvider` — created and disposed per PDP route |
+| `MultiProvider` at root | `ProductProvider` + `CartProvider` — available to the entire widget tree |
+
+---
+
+### 📋 Form Validation
+
+The checkout form uses `AutovalidateMode.onUserInteraction` — validation errors appear only after the user has touched a field, and **clear immediately** as soon as the correct value is entered. No submit-and-see-all-errors pattern.
+
+```dart
+TextFormField(
+  autovalidateMode: AutovalidateMode.onUserInteraction,
+  validator: (v) => v!.isEmpty ? 'Required' : null,
+)
+```
+
