@@ -87,8 +87,8 @@ lib/
       <br/><b>Product Catalogue</b>
     </td>
     <td align="center">
-      <img src="assets/screenshots/08_category_filter.png" width="200" alt="Category Filtering"/>
-      <br/><b>Category Filtering</b>
+      <img src="assets/screenshots/mobile_view.png" width="200" alt="Web View — Category Filter"/>
+      <br/><b>Web — Category Filter</b>
     </td>
   </tr>
   <tr>
@@ -107,7 +107,7 @@ lib/
   </tr>
   <tr>
     <td align="center">
-      <img src="assets/screenshots/06_cart_tmp.png" width="200" alt="Cart"/>
+      <img src="assets/screenshots/06_cart.png" width="200" alt="Cart"/>
       <br/><b>Cart</b>
     </td>
     <td align="center">
